@@ -1,0 +1,23 @@
+Metadata-Version: 2.4
+Name: ptt-voice
+Version: 0.1.0
+Summary: Push-to-talk voice pipeline: PTT → STT (faster-whisper) → handler → TTS (FISH Audio). Plug-and-play for any Python project.
+Requires-Python: >=3.11
+Requires-Dist: faster-whisper>=1.0.3
+Requires-Dist: sounddevice>=0.4.6
+Requires-Dist: soundfile>=0.12.1
+Requires-Dist: numpy>=1.24.0
+Requires-Dist: pynput>=1.7.7
+Provides-Extra: tts
+Requires-Dist: httpx>=0.27.0; extra == "tts"
+Provides-Extra: denoise
+Requires-Dist: noisereduce>=3.0.0; extra == "denoise"
+Provides-Extra: device-llm
+Requires-Dist: openai>=1.0.0; extra == "device-llm"
+Provides-Extra: all
+Requires-Dist: httpx>=0.27.0; extra == "all"
+Requires-Dist: noisereduce>=3.0.0; extra == "all"
+Requires-Dist: openai>=1.0.0; extra == "all"
+Provides-Extra: test
+Requires-Dist: pytest>=8.0; extra == "test"
+Requires-Dist: pytest-asyncio>=0.23; extra == "test"
