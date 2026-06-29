@@ -124,6 +124,7 @@ class VoicePipeline:
             sample_rate=16000,
             input_device=input_device,
             max_recording_s=self._config.max_recording_s,
+            rnnoise_enabled=self._config.rnnoise_enabled,
         )
         self._ptt.start(asyncio.get_event_loop())
 

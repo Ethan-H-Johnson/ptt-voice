@@ -43,10 +43,12 @@ class PTTHandler:
         sample_rate: int = 16000,
         input_device: int | None = None,
         max_recording_s: float = 30.0,
+        rnnoise_enabled: bool = False,
     ) -> None:
         self._stt = stt_engine
         self._ptt_key_str = ptt_key.lower()
-        self._sample_rate = sample_rate
+        self._rnnoise_enabled = rnnoise_enabled
+        self._sample_rate = 48000 if rnnoise_enabled else sample_rate
         self._input_device = input_device
         self._max_recording_s = max_recording_s
         self._is_recording = False
@@ -244,6 +246,11 @@ class PTTHandler:
             return
 
         audio = np.concatenate(frames, axis=0).flatten()
+
+        if self._rnnoise_enabled:
+            audio = self._apply_rnnoise(audio)
+            audio = self._downsample_48k_to_16k(audio)
+
         try:
             result = self._stt.transcribe(audio)
             text = result.text if result.is_confident else ""
@@ -257,6 +264,39 @@ class PTTHandler:
             text = ""
 
         self._put_result(text)
+
+    def _apply_rnnoise(self, audio_48k: "np.ndarray") -> "np.ndarray":
+        """Apply RNNoise frame-by-frame. Gracefully skips if rnnoise-python not installed."""
+        try:
+            import rnnoise as _rnnoise
+        except ImportError:
+            logger.warning("rnnoise-python not installed; skipping RNNoise (pip install ptt-voice[rnnoise])")
+            return audio_48k
+
+        try:
+            denoiser = _rnnoise.RNNoise()
+            frame_size = 480  # 10ms at 48kHz
+            output = audio_48k.copy()
+            n_frames = len(audio_48k) // frame_size
+            for i in range(n_frames):
+                start = i * frame_size
+                frame = audio_48k[start : start + frame_size].astype("float32")
+                result = denoiser.process_frame(frame)
+                # process_frame may return (vad_prob, filtered) or just filtered
+                if isinstance(result, tuple):
+                    _, filtered = result
+                else:
+                    filtered = result
+                output[start : start + frame_size] = filtered
+            return output
+        except Exception as exc:
+            logger.warning("RNNoise processing failed, skipping: %s", exc)
+            return audio_48k
+
+    def _downsample_48k_to_16k(self, audio_48k: "np.ndarray") -> "np.ndarray":
+        """Resample from 48kHz to 16kHz using scipy polyphase filter."""
+        from scipy.signal import resample_poly
+        return resample_poly(audio_48k, 1, 3).astype("float32")
 
     def _put_result(self, text: str) -> None:
         if self._loop is not None:
