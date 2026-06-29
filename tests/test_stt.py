@@ -1,6 +1,5 @@
 import sys
 import numpy as np
-import pytest
 from ptt_voice.stt import TranscriptionResult, STTEngine
 
 
