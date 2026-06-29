@@ -5,7 +5,7 @@ from ptt_voice import VoiceConfig
 
 def test_defaults():
     c = VoiceConfig()
-    assert c.stt_model == "base.en"
+    assert c.stt_model == "medium.en"
     assert c.stt_device == "cpu"
     assert c.stt_compute_type == "int8"
     assert c.tts_enabled is False

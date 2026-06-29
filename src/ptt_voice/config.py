@@ -3,6 +3,16 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
+_DEFAULT_INITIAL_PROMPT = (
+    "ROS, URDF, servo, actuator, stepper motor, inverse kinematics, end effector, "
+    "SLAM, IMU, LiDAR, odometry, PID controller, torque, velocity, waypoint, "
+    "PCB, GPIO, I2C, SPI, PWM, FPGA, firmware, bootloader, interrupt, "
+    "Arduino, Raspberry Pi, STM32, ESP32, microcontroller, oscilloscope, JTAG, "
+    "API, SDK, async, mutex, thread, callback, websocket, Docker, Kubernetes, "
+    "CI/CD, refactor, deploy, git, diff, commit, "
+    "arc reactor, repulsor, Jarvis, FRIDAY, exoskeleton, nanobot, heads-up display"
+)
+
 
 @dataclass
 class VoiceConfig:
@@ -20,15 +30,20 @@ class VoiceConfig:
     """
 
     # --- STT (faster-whisper) ---
-    stt_model: str = "base.en"
+    stt_model: str = "medium.en"
     stt_device: str = "cpu"
     stt_compute_type: str = "int8"
     stt_language: str = "en"
     stt_beam_size: int = 5
+    stt_initial_prompt: str = _DEFAULT_INITIAL_PROMPT
 
     # --- PTT ---
     ptt_key: str = "scroll_lock"
     max_recording_s: float = 30.0
+
+    # --- RNNoise ML noise suppression (opt-in, requires [rnnoise] extra) ---
+    # Records at 48kHz, applies RNNoise, downsamples to 16kHz before STT.
+    rnnoise_enabled: bool = False
 
     # --- TTS: FISH Audio (disabled by default, requires API key) ---
     tts_enabled: bool = False
@@ -48,12 +63,7 @@ class VoiceConfig:
     local_llm_endpoint: str = "http://localhost:11434/v1"
 
     # --- Safety confirmation gate ---
-    # Exact phrases (case-insensitive) that require spoken yes/no before handler runs.
-    # { "approve": "This will apply permanently. Say yes to confirm or no to cancel." }
     safety_commands: dict[str, str] = field(default_factory=dict)
-
-    # Regex-based safety patterns for multi-phrase matching.
-    # [ (r"^(delete|remove)\s+all$", "This deletes everything. Say yes or no.") ]
     safety_patterns: list[tuple[str, str]] = field(default_factory=list)
 
     # --- Session control ---

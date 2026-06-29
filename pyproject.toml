@@ -16,12 +16,16 @@ dependencies = [
 tts = ["httpx>=0.27.0"]
 # Spectral noise reduction in STT (improves accuracy in noisy environments)
 denoise = ["noisereduce>=3.0.0"]
+# RNNoise ML-based noise suppression (better than spectral; requires scipy for resampling)
+rnnoise = ["rnnoise-python>=0.1", "scipy>=1.10"]
 # LLM-assisted audio device selection (requires a running Ollama instance)
 device-llm = ["openai>=1.0.0"]
 # Everything
 all = [
     "httpx>=0.27.0",
     "noisereduce>=3.0.0",
+    "rnnoise-python>=0.1",
+    "scipy>=1.10",
     "openai>=1.0.0",
 ]
 test = ["pytest>=8.0", "pytest-asyncio>=0.23"]
