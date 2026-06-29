@@ -21,12 +21,15 @@ denoise = ["noisereduce>=3.0.0"]
 rnnoise = ["scipy>=1.10"]
 # LLM-assisted audio device selection (requires a running Ollama instance)
 device-llm = ["openai>=1.0.0"]
+# Display detection in enumerate_devices() (handles Wayland via /sys/class/drm)
+devices = ["screeninfo>=0.8"]
 # Everything
 all = [
     "httpx>=0.27.0",
     "noisereduce>=3.0.0",
     "scipy>=1.10",
     "openai>=1.0.0",
+    "screeninfo>=0.8",
 ]
 test = ["pytest>=8.0", "pytest-asyncio>=0.23"]
 

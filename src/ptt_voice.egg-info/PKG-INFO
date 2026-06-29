@@ -13,14 +13,12 @@ Requires-Dist: httpx>=0.27.0; extra == "tts"
 Provides-Extra: denoise
 Requires-Dist: noisereduce>=3.0.0; extra == "denoise"
 Provides-Extra: rnnoise
-Requires-Dist: rnnoise-python>=0.1; extra == "rnnoise"
 Requires-Dist: scipy>=1.10; extra == "rnnoise"
 Provides-Extra: device-llm
 Requires-Dist: openai>=1.0.0; extra == "device-llm"
 Provides-Extra: all
 Requires-Dist: httpx>=0.27.0; extra == "all"
 Requires-Dist: noisereduce>=3.0.0; extra == "all"
-Requires-Dist: rnnoise-python>=0.1; extra == "all"
 Requires-Dist: scipy>=1.10; extra == "all"
 Requires-Dist: openai>=1.0.0; extra == "all"
 Provides-Extra: test

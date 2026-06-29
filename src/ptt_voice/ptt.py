@@ -242,10 +242,21 @@ class PTTHandler:
             return
 
         if not frames:
+            logger.debug("Recording captured no frames (input_device=%s)", self._input_device)
             self._put_result("")
             return
 
         audio = np.concatenate(frames, axis=0).flatten()
+        duration_s = len(audio) / float(self._sample_rate)
+        rms = float(np.sqrt(np.mean(np.square(audio)))) if len(audio) else 0.0
+        peak = float(np.max(np.abs(audio))) if len(audio) else 0.0
+        logger.debug(
+            "Recording captured %.2fs from input_device=%s (rms=%.5f, peak=%.5f)",
+            duration_s,
+            self._input_device,
+            rms,
+            peak,
+        )
 
         if self._rnnoise_enabled:
             audio = self._apply_rnnoise(audio)

@@ -72,6 +72,11 @@ class VoicePipeline:
         input_device = self._config.audio_input_device
         output_device = self._config.audio_output_device
 
+        if self._config.device_log_on_start:
+            from .devices import enumerate_devices
+            device_info = await loop.run_in_executor(self._executor, enumerate_devices)
+            logger.info("Device inventory:\n%s", device_info)
+
         if self._config.device_selector_enabled and (input_device is None or output_device is None):
             logger.info("Running LLM audio device selection...")
             from .devices import AudioDeviceSelector

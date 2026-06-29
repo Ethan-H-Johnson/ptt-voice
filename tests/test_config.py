@@ -51,3 +51,27 @@ def test_quit_words_custom():
     c = VoiceConfig(quit_words=frozenset(["done", "finish"]))
     assert "done" in c.quit_words
     assert "quit" not in c.quit_words
+
+
+def test_device_log_on_start_default():
+    assert VoiceConfig().device_log_on_start is False
+
+
+def test_from_env_audio_devices(monkeypatch):
+    monkeypatch.setenv("AUDIO_INPUT_DEVICE", "3")
+    monkeypatch.setenv("AUDIO_OUTPUT_DEVICE", "7")
+    c = VoiceConfig.from_env()
+    assert c.audio_input_device == 3
+    assert c.audio_output_device == 7
+
+
+def test_from_env_invalid_audio_device(monkeypatch):
+    monkeypatch.setenv("AUDIO_INPUT_DEVICE", "notanint")
+    c = VoiceConfig.from_env()
+    assert c.audio_input_device is None  # default preserved, no exception
+
+
+def test_from_env_audio_device_override(monkeypatch):
+    monkeypatch.setenv("AUDIO_INPUT_DEVICE", "3")
+    c = VoiceConfig.from_env(audio_input_device=9)
+    assert c.audio_input_device == 9  # explicit kwarg beats env var
