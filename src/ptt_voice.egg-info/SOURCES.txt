@@ -13,5 +13,10 @@ src/ptt_voice.egg-info/dependency_links.txt
 src/ptt_voice.egg-info/requires.txt
 src/ptt_voice.egg-info/top_level.txt
 tests/test_config.py
+tests/test_devices.py
 tests/test_formatter.py
+tests/test_pipeline_run.py
 tests/test_pipeline_safety.py
+tests/test_ptt.py
+tests/test_stt.py
+tests/test_tts.py

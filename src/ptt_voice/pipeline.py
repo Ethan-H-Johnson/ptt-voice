@@ -126,7 +126,7 @@ class VoicePipeline:
             max_recording_s=self._config.max_recording_s,
             rnnoise_enabled=self._config.rnnoise_enabled,
         )
-        self._ptt.start(asyncio.get_event_loop())
+        self._ptt.start(loop)
 
         ptt_label = self._config.ptt_key.replace("_", " ").title()
         await self._say(f"Voice pipeline ready. Press {ptt_label} to speak.")
@@ -195,8 +195,7 @@ class VoicePipeline:
             await self._say("Confirmation timed out. Command cancelled.")
             return False
 
-        if self._debug_stt:
-            print(f"[Confirm STT] {confirmation!r}")
+        logger.debug("[Confirm STT] %r", confirmation)
 
         normalized = confirmation.lower().strip()
         if normalized in _AFFIRMATIVES:
