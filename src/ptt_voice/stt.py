@@ -33,12 +33,14 @@ class STTEngine:
         compute_type: str = "int8",
         language: str = "en",
         beam_size: int = 5,
+        initial_prompt: str = "",
     ) -> None:
         self._model_name = model_name
         self._device = device
         self._compute_type = compute_type
         self._language = language
         self._beam_size = beam_size
+        self._initial_prompt = initial_prompt
         self._sample_rate = 16000
         self._model = None
 
@@ -87,6 +89,7 @@ class STTEngine:
                 language=self._language,
                 beam_size=self._beam_size,
                 vad_filter=True,
+                initial_prompt=self._initial_prompt or None,
             )
             segments = list(segments_gen)
         except RuntimeError as exc:
@@ -102,6 +105,7 @@ class STTEngine:
                     language=self._language,
                     beam_size=self._beam_size,
                     vad_filter=True,
+                    initial_prompt=self._initial_prompt or None,
                 )
                 segments = list(segments_gen)
             else:

@@ -36,3 +36,30 @@ def test_denoise_passthrough_without_noisereduce(monkeypatch):
     audio = np.zeros(16000, dtype=np.float32)
     result = engine._denoise(audio)
     np.testing.assert_array_equal(result, audio)
+
+
+def test_initial_prompt_passed_to_model():
+    from unittest.mock import MagicMock
+    engine = STTEngine(initial_prompt="ROS, servo, SLAM")
+    engine._model = MagicMock()
+    # mock transcribe to return empty segments
+    engine._model.transcribe.return_value = (iter([]), MagicMock(language="en"))
+
+    audio = np.zeros(16000, dtype=np.float32)
+    engine.transcribe(audio)
+
+    call_kwargs = engine._model.transcribe.call_args.kwargs
+    assert call_kwargs.get("initial_prompt") == "ROS, servo, SLAM"
+
+
+def test_empty_initial_prompt_passes_none():
+    from unittest.mock import MagicMock
+    engine = STTEngine(initial_prompt="")
+    engine._model = MagicMock()
+    engine._model.transcribe.return_value = (iter([]), MagicMock(language="en"))
+
+    audio = np.zeros(16000, dtype=np.float32)
+    engine.transcribe(audio)
+
+    call_kwargs = engine._model.transcribe.call_args.kwargs
+    assert call_kwargs.get("initial_prompt") is None

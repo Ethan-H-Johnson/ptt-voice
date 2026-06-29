@@ -98,6 +98,7 @@ class VoicePipeline:
             compute_type=self._config.stt_compute_type,
             language=self._config.stt_language,
             beam_size=self._config.stt_beam_size,
+            initial_prompt=self._config.stt_initial_prompt,
         )
         logger.info("Loading STT model %s...", self._config.stt_model)
         await loop.run_in_executor(self._executor, self._stt._load)
