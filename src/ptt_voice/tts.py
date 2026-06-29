@@ -90,7 +90,7 @@ class TTSEngine:
         audio_bytes = await self._fetch_audio_bytes(text_chunk, interrupt_event)
         if audio_bytes is None or interrupt_event.is_set():
             return
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         await loop.run_in_executor(None, self._play_audio, audio_bytes, interrupt_event)
 
     async def _fetch_audio_bytes(self, text_chunk: str, interrupt_event: asyncio.Event) -> bytes | None:
@@ -155,12 +155,12 @@ class TTSEngine:
         raw_chunks = _SENTENCE_END.split(protected)
         chunks: list[str] = []
         pending = ""
-        for chunk in raw_chunks:
+        for i, chunk in enumerate(raw_chunks):
             chunk = chunk.replace("\x00", ".").strip()
             if not chunk:
                 continue
             combined = (pending + " " + chunk).strip() if pending else chunk
-            if len(combined) < 20 and chunk is not raw_chunks[-1]:
+            if len(combined) < 20 and i < len(raw_chunks) - 1:
                 pending = combined
             else:
                 chunks.append(combined)

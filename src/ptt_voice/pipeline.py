@@ -67,7 +67,7 @@ class VoicePipeline:
         """Load models, start PTT listener, play ready chime."""
         self._no_tts = no_tts
         self._debug_stt = debug_stt
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
 
         input_device = self._config.audio_input_device
         output_device = self._config.audio_output_device
@@ -137,8 +137,7 @@ class VoicePipeline:
         while True:
             text = await self._ptt.next_transcription()
 
-            if self._debug_stt:
-                print(f"[STT] {text!r}")
+            logger.debug("[STT] %r", text)
 
             if not text:
                 await self._say("I didn't catch that.")
@@ -154,7 +153,7 @@ class VoicePipeline:
                 if not confirmed:
                     continue
 
-            loop = asyncio.get_event_loop()
+            loop = asyncio.get_running_loop()
             try:
                 response = await loop.run_in_executor(self._executor, self._handler, text)
             except Exception as exc:
@@ -162,8 +161,7 @@ class VoicePipeline:
 
             self._interrupt_event.clear()
             formatted = self._formatter(response)
-            if self._debug_stt or self._no_tts:
-                print(f"[Response] {formatted}")
+            logger.debug("[Response] %s", formatted)
             await self._say(formatted)
 
     async def stop(self) -> None:
@@ -179,8 +177,7 @@ class VoicePipeline:
 
     async def _say(self, text: str) -> None:
         if self._no_tts or self._tts is None:
-            if self._debug_stt or self._no_tts:
-                print(f"[TTS] {text}")
+            logger.debug("[TTS] %s", text)
             return
         self._interrupt_event.clear()
         await self._tts.speak(text, self._interrupt_event)
