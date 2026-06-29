@@ -267,28 +267,48 @@ class PTTHandler:
 
     def _apply_rnnoise(self, audio_48k: "np.ndarray") -> "np.ndarray":
         """Apply RNNoise frame-by-frame. Gracefully skips if rnnoise-python not installed."""
-        try:
-            import rnnoise as _rnnoise
-        except ImportError:
-            logger.warning("rnnoise-python not installed; skipping RNNoise (pip install ptt-voice[rnnoise])")
+        import ctypes
+        import ctypes.util
+        import numpy as np
+
+        lib_name = ctypes.util.find_library("rnnoise")
+        if lib_name is None:
+            logger.warning(
+                "librnnoise not found; skipping RNNoise "
+                "(sudo add-apt-repository universe && sudo apt install librnnoise0)"
+            )
             return audio_48k
 
         try:
-            denoiser = _rnnoise.RNNoise()
+            lib = ctypes.CDLL(lib_name)
+            lib.rnnoise_create.restype = ctypes.c_void_p
+            lib.rnnoise_create.argtypes = [ctypes.c_void_p]
+            lib.rnnoise_destroy.argtypes = [ctypes.c_void_p]
+            lib.rnnoise_process_frame.restype = ctypes.c_float
+            lib.rnnoise_process_frame.argtypes = [
+                ctypes.c_void_p,
+                ctypes.POINTER(ctypes.c_float),
+                ctypes.POINTER(ctypes.c_float),
+            ]
+
             frame_size = 480  # 10ms at 48kHz
-            output = audio_48k.copy()
-            n_frames = len(audio_48k) // frame_size
-            for i in range(n_frames):
-                start = i * frame_size
-                frame = audio_48k[start : start + frame_size].astype("float32")
-                result = denoiser.process_frame(frame)
-                # process_frame may return (vad_prob, filtered) or just filtered
-                if isinstance(result, tuple):
-                    _, filtered = result
-                else:
-                    filtered = result
-                output[start : start + frame_size] = filtered
-            return output
+            # RNNoise expects int16-scale floats [-32768, 32767]
+            scaled = (audio_48k * 32768.0).astype("float32")
+            output = scaled.copy()
+            FloatArray = ctypes.c_float * frame_size
+            state = lib.rnnoise_create(None)
+            try:
+                n_frames = len(scaled) // frame_size
+                for i in range(n_frames):
+                    start = i * frame_size
+                    in_buf = FloatArray(*scaled[start : start + frame_size])
+                    out_buf = FloatArray()
+                    lib.rnnoise_process_frame(state, out_buf, in_buf)
+                    output[start : start + frame_size] = np.frombuffer(out_buf, dtype=np.float32)
+            finally:
+                lib.rnnoise_destroy(state)
+
+            return (output / 32768.0).astype("float32")
         except Exception as exc:
             logger.warning("RNNoise processing failed, skipping: %s", exc)
             return audio_48k

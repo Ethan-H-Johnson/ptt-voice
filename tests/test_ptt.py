@@ -1,4 +1,3 @@
-import sys
 import numpy as np
 from unittest.mock import MagicMock
 from ptt_voice.ptt import PTTHandler
@@ -36,8 +35,8 @@ def test_downsample_output_is_float32():
     assert result.dtype == np.float32
 
 
-def test_apply_rnnoise_falls_back_without_package(monkeypatch):
-    monkeypatch.setitem(sys.modules, "rnnoise", None)
+def test_apply_rnnoise_falls_back_without_library(monkeypatch):
+    monkeypatch.setattr("ctypes.util.find_library", lambda name: None)
     p = _handler(rnnoise_enabled=True)
     audio = np.zeros(4800, dtype=np.float32)
     result = p._apply_rnnoise(audio)
